@@ -1,0 +1,8 @@
+.private/
+Journal/*
+*.apk
+*.idsig
+*.exe
+*.jks
+*.keystore
+local.properties

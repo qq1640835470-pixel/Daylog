@@ -1,0 +1,60 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';"><title>练记</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:650px;background:#f4f5ee;color:#143732;font:15px/1.5 system-ui,sans-serif;padding-bottom:110px}header{background:#123d36;color:white;padding:18px 19px 22px;border-radius:0 0 30px 30px}button,input,textarea,select{font:inherit;color:inherit;border:none;min-width:0}button,select{background:#e4ece3;padding:10px 14px;border-radius:15px;font-weight:600;cursor:pointer}button:active{opacity:.65}header button,header input{background:#255248;color:white;min-height:40px;border-radius:14px;color-scheme:dark}input,textarea{background:#f3f5ef;width:100%;padding:11px;border-radius:11px;resize:vertical}input:focus,textarea:focus{outline:2px solid #65a98b}.row{display:flex;align-items:center;gap:9px}.spread{justify-content:space-between}.grow{flex:1;min-width:0}.lime{color:#dafa83}.logo{font-size:20px;font-weight:800}small{font-size:12px;opacity:.76}h1{font-size:29px;margin:8px 0 1px;letter-spacing:-1px}h2{font-size:18px;margin:19px 0 12px}main{padding:0 16px}section{padding:15px;margin:10px 0;background:white;box-shadow:0 2px 6px #193f3410;border-radius:19px}p{font-size:14px;color:#577068;overflow-wrap:anywhere;white-space:pre-wrap}nav{position:fixed;bottom:0;background:white;width:100%;max-width:650px;box-shadow:0 -2px 15px #183b3312;display:flex;padding:8px 6px 14px}nav button{flex:1;background:none;padding:8px 0;font-size:13px}nav b{display:block;font-size:19px}nav .active,.primary{background:#123d36;color:#deff95}.tick{border:2px solid #d4e0da;width:36px;height:36px;flex:none;border-radius:50%;padding:0;background:white;color:white}.on{background:#187960;border-color:#187960}.marked{box-shadow:inset 4px 0 #37936d}.ring{background:conic-gradient(#dafa83 var(--p),#386054 0);border-radius:50%;padding:6px}.ring b{display:grid;place-items:center;background:#123d36;width:65px;height:65px;border-radius:50%;font-size:21px}.week{display:flex;justify-content:space-between;gap:4px;margin-top:19px}.week button{padding:5px 0;flex:1;font-size:16px}.week small{display:block;font-weight:400}.week .selected{background:#dafa83;color:#143732}.edit{padding:6px 8px;font-size:13px}.data label{flex:1;min-width:0;font-size:12px}.data input{margin-top:6px;font-weight:700;font-size:18px}.date{width:147px;padding:5px;font-size:14px}.tag{color:#42735c;font-size:13px}.save{font-size:12px;color:#527368;text-align:center;margin-top:16px}.warn{color:#ab351b}#modal{background:white;color:inherit;border:none;border-radius:24px;width:92%;max-width:490px}dialog::backdrop{background:#092e2888}label{display:block;margin-bottom:8px}strong{overflow-wrap:anywhere}.sub{font-size:13px;margin:3px 0 0}.plus{width:100%;margin-top:5px}textarea{font-size:16px}
+</style>
+<header id="head"></header><main id="panel"></main><div class=save id=msg></div><nav id="nav"></nav><dialog id="modal"></dialog>
+<script>
+const $=s=>document.getElementById(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const plans=[
+['肩＋手臂','史密斯推肩|自选重量 × 6 × 2','推肩回退组|自选重量 × 10 × 2','绳索侧平举|12–20 × 5','反向飞鸟|12–20 × 3','绳索面拉|12–20 × 3','上斜哑铃弯举|10–15 × 2'],
+['胸＋三头','杠铃卧推|自选重量 × 5 × 5','上斜杠铃卧推|8–10 × 4','蝴蝶机夹胸|10–15 × 3','下斜夹胸|12–15 × 2','绳索下压|10–15 × 3','过顶臂屈伸|10–15 × 2'],
+['背＋二头','宽距引体|自重 6–10 × 4','划船|自选重量 × 10 × 4','高位下拉|自选重量 × 8–12 × 3','独立胸托划船|10–12 × 3','杠铃弯举|自选重量 × 8–12 × 3','锤式弯举|10–12 × 2'],
+['腹肌＋有氧','绳索负重卷腹|10–15 × 4','悬垂举腿|8–15 × 3','跪姿健腹轮|10–15 × 3','抗旋转推举|每侧 12–15 × 2','椭圆机|20 分钟','爬坡走|15 分钟'],
+['恢复日','放松或散步|按体感安排'],
+['腿＋臀','自由深蹲|自选重量 × 5 × 4','罗马尼亚硬拉|8–10 × 3','倒蹬|自选重量 × 12 × 3','腿弯举|10–15 × 3','髋内收|12–15 × 2','提踵|12–20 × 4'],
+['休息日','完全休息|恢复优先']]
+const meals=['早餐|牛奶 250 ml、全麦面包、鸡蛋','午餐|荞麦面、鸡肉、鸡蛋、蔬菜汁、坚果、香蕉','下午加餐|全麦面包、顺滑花生酱、香蕉','晚餐|荞麦面、鸡胸、鸡腿排、鸡蛋、蔬菜','练后|乳清、米糊、肌酸']
+const fmt=x=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-'),today=()=>fmt(new Date()),dateObj=k=>new Date(k+'T12:00:00'),days='日一二三四五六'
+const rows=a=>a.map(s=>{let [name,detail]=s.split('|');return {name,detail,done:false}})
+let db=JSON.parse(Phone.load()),day=today(),tab=0,r
+function openDay(k){if(!/^20\d\d-\d\d-\d\d$/.test(k))return;day=k;let i=dateObj(k).getDay();r=db[k]||{date:k,plan:plans[i][0],food:rows(meals),work:rows(plans[i].slice(1)),notes:'',kg:'',sleep:'',waist:''};draw()}
+function save(){let ok=Phone.save(day,JSON.stringify(r));if(ok)db[day]=r;$('msg').innerText=ok?'已保存到手机':'未保存，请检查可用空间或缩短文字';$('msg').className=ok?'save':'save warn';if(!ok)alert('保存失败，请勿切换日期');return ok}
+function shift(n){let x=dateObj(day);x.setDate(x.getDate()+n);return fmt(x)}
+const count=a=>a.filter(x=>x.done).length
+function view(t){tab=t;draw();scrollTo(0,0)}
+function draw(){
+let n=dateObj(day).getDay(),a=r.food.concat(r.work),f=count(a),pct=a.length?Math.round(f*100/a.length):0
+$('head').innerHTML=`<div class="row spread"><span class=logo><span class=lime>✓</span> 练记</span><input type=date min="2000-01-01" max="2099-12-31" class=date value="${day}" onchange="openDay(this.value)"><button onclick="openDay(today())">今天</button></div>
+<div class="row spread" style="margin-top:18px"><div><small class=lime>周${days[n]}　/　${day===today()?'今日计划':'当日计划'}</small><h1>${esc(r.plan)}</h1><small>饮食 ${count(r.food)}/${r.food.length}　·　训练 ${count(r.work)}/${r.work.length}</small></div><div class=ring style="--p:${pct}%"><b>${pct}%</b></div></div>
+<div class=week>${Array.from({length:7},(_,i)=>{let k=shift(i-3);return '<button class="'+(k===day?'selected':'')+'" onclick="openDay(\''+k+'\')"><small>'+days[dateObj(k).getDay()]+'</small>'+Number(k.slice(-2))+'</button>'}).join('')}</div>`
+$('nav').innerHTML=['概览','饮食','训练','随记','同步'].map((t,i)=>`<button class="${tab===i?'active':''}" onclick="view(${i})"><b>${['◉','◒','ⅠⅡ','✎','⇅'][i]}</b>${t}</button>`).join('')
+let html=''
+if(tab===0){
+let kg=Array.from({length:7},(_,i)=>Number(db[shift(-i)]?.kg)).filter(v=>v>0)
+html=`<h2>身体记录</h2><section><div class="row data">${[['kg','晨重 kg'],['sleep','睡眠 h'],['waist','腰围 cm']].map(([k,t])=>`<label>${t}<input type=number inputmode=decimal step=0.1 min=0 placeholder="—" value="${esc(r[k])}" oninput="if(this.validity.valid){r['${k}']=this.value;save()}" onchange="draw()"></label>`).join('')}</div><small>近 7 天均重　${kg.length?(kg.reduce((a,b)=>a+b)/kg.length).toFixed(2)+' kg · '+kg.length+' 天有记录':'还没有记录'}</small></section>`
+}
+if(tab<=2)for(let k of ['food','work']){
+if(tab===1&&k==='work'||tab===2&&k==='food')continue
+let title=k==='food'?'饮食':'训练'
+html+=`<div class="row spread"><h2>${title}记录</h2>${tab===2?'<button class=edit onclick="swap()">更换计划</button>':'<small>勾选计入实际</small>'}</div>`
+if(tab===2)html+='<small>重量 × 每组次数 × 组数。编辑可记录逐组变化。</small>'
+html+=r[k].map((v,i)=>`<section class="row ${v.done?'marked':''}"><button class="tick ${v.done?'on':''}" aria-label="确认${esc(v.name)}" aria-pressed="${v.done}" onclick="toggle('${k}',${i})">✓</button><div class=grow><strong>${esc(v.name)}</strong><p class=sub>${esc(v.detail)}</p></div><button class=edit onclick="edit('${k}',${i})">编辑</button></section>`).join('')+`<button class=plus onclick="edit('${k}',-1)">＋ 添加${title}</button>`
+}
+if(tab===3||tab===0)html+=`<h2>自由随记</h2><section><textarea rows="${tab===3?9:3}" maxlength=12000 placeholder="精神状态、课程、心情，或今天发生的任何事…" oninput="r.notes=this.value;save()">${esc(r.notes)}</textarea><small>配对后会连同当天记录一起同步</small></section>`
+if(tab===3)html+='<h2>历史 · 最近 30 条</h2>'+Object.keys(db).sort().reverse().slice(0,30).map(k=>`<section onclick="openDay('${k}')"><strong>${k}　${esc(db[k].plan)}</strong><p>${esc(db[k].notes.slice(0,80))||'查看当天记录'}</p></section>`).join('')
+if(tab===4)html=`<h2>连接电脑</h2><section><strong id=status></strong><p>在同一局域网打开电脑端，粘贴完整配对码。配对会发送本机全部日期及随记，之后只补传改动。仅连接你自己的电脑。</p><textarea id=code rows=3 placeholder="IP:证书指纹:配对密钥"></textarea><button class="primary plus" onclick="pair()">配对并同步全部</button><div class=row><button class=plus onclick="Phone.now()">立即补传</button><button class=plus onclick="if(confirm('停止后续同步？已传记录仍保留在电脑。'))Phone.pair('')">断开</button></div></section><section><strong>每天的 Codex 日报</strong><p>电脑端开启自动日报后，22:00 起检查当天内容。手机显示的接收状态仅代表文件已写入电脑。生成结果请在电脑会话或 Latest.md 查看。</p><small>离线可用 · 自动重试约每 6 小时一次 · 卸载会清除手机记录</small></section>`
+$('panel').innerHTML=html;$('msg').innerText=db[day]?'已保存到手机':'尚未记录 · 计划仅供参考';statusText()
+}
+function statusText(){if($('status'))$('status').innerText=Phone.state()}
+function pair(){if(!Phone.pair($('code').value.trim().replace(/\s/g,'')||'invalid'))return alert('配对码格式有误');$('code').value='';statusText()}
+function toggle(k,i){r[k][i].done=!r[k][i].done;if(save())draw()}
+function swap(){
+$('modal').innerHTML='<h2>切换当天训练</h2><p>保留已完成动作，替换未完成的计划。</p>'+plans.map((v,i)=>`<button class=plus onclick="changePlan(${i})">${v[0]}</button>`).join('')+'<button class=plus onclick="modal.close()">取消</button>';$('modal').showModal()}
+function changePlan(i){let keep=r.work.filter(x=>x.done);r.work=keep.concat(rows(plans[i].slice(1)).filter(x=>!keep.some(y=>y.name===x.name)));r.plan=plans[i][0];if(save()){$('modal').close();draw()}}
+function edit(k,i){
+let v=r[k][i]||{name:'',detail:''}
+$('modal').innerHTML=`<h2>${i<0?'新增':'编辑'}${k==='food'?'饮食':'训练'}</h2><label>名称<input id=nm maxlength=60 value="${esc(v.name)}"></label><label>${k==='food'?'食物与份量':'实际重量、次数、组数和感受'}<textarea rows=4 maxlength=1200 id=dt>${esc(v.detail)}</textarea></label><button class="plus primary" id=done>保存并记为完成</button><button class=plus id=todo>保存为计划</button><div class=row><button class=plus onclick="modal.close()">取消</button>${i>=0?'<button class="plus warn" id=del>删除</button>':''}</div>`
+function commit(done){let name=$('nm').value.trim();if(!name)return alert('请填写名称');r[k][i<0?r[k].length:i]={name,detail:$('dt').value,done};if(save()){$('modal').close();draw()}}
+$('done').onclick=()=>commit(true);$('todo').onclick=()=>commit(false);if(i>=0)$('del').onclick=()=>{if(confirm('从当天移除这一项？')){r[k].splice(i,1);save();$('modal').close();draw()}};$('modal').showModal()}
+openDay(day);setInterval(statusText,1600)
+</script></html>
